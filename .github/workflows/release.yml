@@ -15,8 +15,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-build.txt
       - run: pyinstaller --noconfirm --clean --onedir --windowed --name TradeLog --icon assets/tradelog.ico --add-data "assets/tradelog.ico;assets" --hidden-import PIL._tkinter_finder tradelog.py
-      - run: choco install innosetup --version=6.4.3 --allow-downgrade -y --no-progress
-      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" TradeLog.iss'
+      - run: choco install innosetup -y --no-progress
+      - run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1
+          & $iscc.FullName TradeLog.iss
       - uses: actions/upload-artifact@v4
         with:
           name: TradeLog-Setup
